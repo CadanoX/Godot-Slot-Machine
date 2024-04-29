@@ -6,29 +6,27 @@
 ;   [section] ; section goes between []
 ;   param=value ; assign values to parameters
 
-config_version=4
-
-_global_script_classes=[ {
-"base": "Node2D",
-"class": "SlotTile",
-"language": "GDScript",
-"path": "res://scenes/SlotTile.gd"
-} ]
-_global_script_class_icons={
-"SlotTile": ""
-}
+config_version=5
 
 [application]
 
 config/name="SlotMachine"
 run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.2")
 config/icon="res://icon.png"
 
 [display]
 
-window/size/width=1920
-window/size/height=1080
-window/size/test_width=640
-window/size/test_height=360
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=640
+window/size/window_height_override=360
 window/stretch/mode="2d"
-window/stretch/aspect="keep"
+
+[filesystem]
+
+import/blender/enabled=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
