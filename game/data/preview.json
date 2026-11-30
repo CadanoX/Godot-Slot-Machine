@@ -1,0 +1,17 @@
+{
+  "gold": 1250,
+  "stage": 1,
+  "wave": 1,
+  "wave_limit": 5,
+  "encounter": "The Hollow Sanctum",
+  "enemy": "The Veilwarden",
+  "heroes": [
+    {"name": "Seraphine", "rarity": "SSR", "portrait": 0},
+    {"name": "Kaelen", "rarity": "SR", "portrait": 1},
+    {"name": "Rowan", "rarity": "R", "portrait": 2},
+    {"name": "Nyx", "rarity": "SR", "portrait": 3},
+    {"name": "Aurelia", "rarity": "UR", "portrait": 4},
+    {"name": "Isolde", "rarity": "SSR", "portrait": 5}
+  ],
+  "board": [0, 1, -1, 2, 3, 4, -1, 5, -1]
+}
