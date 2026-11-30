@@ -1,7 +1,7 @@
 extends Button
 
 const UI := preload("res://game/components/ui_kit.gd")
-const TINTS := {"R": "#a3cabf", "SR": "#89bcff", "SSR": "#d9a1ff", "UR": "#ffd38b"}
+const TINTS := {"N": "#c8bfdb", "R": "#a3cabf", "SR": "#89bcff", "SSR": "#d9a1ff", "UR": "#ffd38b"}
 
 var rarity_color := Color("#514265")
 
@@ -22,7 +22,7 @@ func setup(hero: Dictionary, atlas: Texture2D, selected: bool) -> void:
 		var empty := UI.label("Empty", 16, UI.MUTED)
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UI.place(self, empty, 0, 1, 1, 1, 0, -32, 0, -8)
-		tooltip_text = "Empty summon slot"
+		tooltip_text = "Empty deployment slot"
 		return
 
 	var art := TextureRect.new()
@@ -80,12 +80,12 @@ func reveal(rarity: String) -> void:
 	veil.mouse_filter = MOUSE_FILTER_IGNORE
 	veil.color = Color("#151022")
 	UI.place(self, veil, 0, 0, 1, 1, 3, 3, -3, -3)
-	var sigils: String = {"R": "◇", "SR": "✧  ✦  ✧", "SSR": "✦  ❖  ✦", "UR": "✧  ✦  ✹  ✦  ✧"}[rarity]
+	var sigils: String = {"N": "◇", "R": "◇", "SR": "✧  ✦  ✧", "SSR": "✦  ❖  ✦", "UR": "✧  ✦  ✹  ✦  ✧"}[rarity]
 	var glyph := UI.label(sigils, 34, rarity_color)
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UI.place(veil, glyph, 0, 0, 1, 1)
-	var fade: float = {"R": 0.24, "SR": 0.32, "SSR": 0.42, "UR": 0.52}[rarity]
+	var fade: float = {"N": 0.18, "R": 0.24, "SR": 0.32, "SSR": 0.42, "UR": 0.52}[rarity]
 	var tween := create_tween()
 	tween.tween_interval(0.12)
 	tween.tween_property(veil, "color", rarity_color, 0.09)

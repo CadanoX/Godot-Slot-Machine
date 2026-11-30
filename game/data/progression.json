@@ -1,0 +1,431 @@
+{
+  "rarities": [
+    "N",
+    "R",
+    "SR",
+    "SSR",
+    "UR"
+  ],
+  "odds": {
+    "start": [
+      9500,
+      500,
+      0,
+      0,
+      0
+    ],
+    "rare": [
+      9000,
+      1000,
+      0,
+      0,
+      0
+    ],
+    "sr": [
+      8300,
+      1500,
+      200,
+      0,
+      0
+    ],
+    "sr_chance": [
+      8100,
+      1500,
+      400,
+      0,
+      0
+    ],
+    "ssr": [
+      7990,
+      1500,
+      500,
+      10,
+      0
+    ],
+    "ssr_chance": [
+      7800,
+      1500,
+      650,
+      50,
+      0
+    ],
+    "ur": [
+      7698,
+      1500,
+      750,
+      50,
+      2
+    ],
+    "ur_chance": [
+      7390,
+      1800,
+      700,
+      100,
+      10
+    ]
+  },
+  "branches": {
+    "Rarity Research": [
+      "rare",
+      "sr",
+      "sr_chance",
+      "ssr",
+      "ssr_chance",
+      "ur",
+      "ur_chance"
+    ],
+    "Army": [
+      "capacity",
+      "attack",
+      "health",
+      "defense",
+      "critical",
+      "speed",
+      "awakening",
+      "synergy"
+    ],
+    "Economy": [
+      "gold",
+      "reward",
+      "discount",
+      "lives",
+      "crystals",
+      "items"
+    ]
+  },
+  "upgrades": {
+    "rare": {
+      "id": "rare",
+      "name": "Rare Chance",
+      "icon": "◇",
+      "costs": [
+        3
+      ],
+      "benefit": "Improves Rare odds",
+      "requires": [],
+      "stage": 1
+    },
+    "sr": {
+      "id": "sr",
+      "name": "SR Unlock",
+      "icon": "✧",
+      "costs": [
+        6
+      ],
+      "benefit": "Enables Super Rare heroes",
+      "requires": [
+        "rare"
+      ],
+      "stage": 2
+    },
+    "sr_chance": {
+      "id": "sr_chance",
+      "name": "SR Chance",
+      "icon": "✦",
+      "costs": [
+        7
+      ],
+      "benefit": "Boosts Super Rare odds",
+      "requires": [
+        "sr"
+      ],
+      "stage": 1
+    },
+    "ssr": {
+      "id": "ssr",
+      "name": "SSR Unlock",
+      "icon": "❖",
+      "costs": [
+        12
+      ],
+      "benefit": "Enables Legendary heroes",
+      "requires": [
+        "sr_chance"
+      ],
+      "stage": 3
+    },
+    "ssr_chance": {
+      "id": "ssr_chance",
+      "name": "SSR Chance",
+      "icon": "✦",
+      "costs": [
+        14
+      ],
+      "benefit": "Boosts Legendary odds",
+      "requires": [
+        "ssr"
+      ],
+      "stage": 1
+    },
+    "ur": {
+      "id": "ur",
+      "name": "UR Unlock",
+      "icon": "✹",
+      "costs": [
+        20
+      ],
+      "benefit": "Enables Mythic heroes",
+      "requires": [
+        "ssr_chance"
+      ],
+      "stage": 4
+    },
+    "ur_chance": {
+      "id": "ur_chance",
+      "name": "UR Chance",
+      "icon": "✹",
+      "costs": [
+        24
+      ],
+      "benefit": "Boosts Mythic odds",
+      "requires": [
+        "ur"
+      ],
+      "stage": 1
+    },
+    "capacity": {
+      "id": "capacity",
+      "name": "Army Capacity",
+      "icon": "▦",
+      "costs": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "benefit": "+1 deployment slot per level",
+      "requires": [],
+      "stage": 1
+    },
+    "attack": {
+      "id": "attack",
+      "name": "Hero Attack",
+      "icon": "⚔",
+      "costs": [
+        4,
+        8,
+        12
+      ],
+      "benefit": "+10% attack per level",
+      "requires": [
+        "capacity"
+      ],
+      "stage": 1
+    },
+    "health": {
+      "id": "health",
+      "name": "Hero Health",
+      "icon": "✚",
+      "costs": [
+        4,
+        8,
+        12
+      ],
+      "benefit": "+12% health per level",
+      "requires": [
+        "capacity"
+      ],
+      "stage": 1
+    },
+    "defense": {
+      "id": "defense",
+      "name": "Hero Defense",
+      "icon": "⬡",
+      "costs": [
+        5,
+        10,
+        15
+      ],
+      "benefit": "+10% defense per level",
+      "requires": [
+        "health"
+      ],
+      "stage": 1
+    },
+    "critical": {
+      "id": "critical",
+      "name": "Critical Hit Chance",
+      "icon": "✦",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "benefit": "+3 percentage points per level",
+      "requires": [
+        "attack"
+      ],
+      "stage": 1
+    },
+    "speed": {
+      "id": "speed",
+      "name": "Attack Speed",
+      "icon": "»",
+      "costs": [
+        6,
+        12,
+        18
+      ],
+      "benefit": "+8% attack speed per level",
+      "requires": [
+        "attack"
+      ],
+      "stage": 1
+    },
+    "awakening": {
+      "id": "awakening",
+      "name": "Hero Awakening",
+      "icon": "☼",
+      "costs": [
+        12
+      ],
+      "benefit": "+1 maximum rank",
+      "requires": [
+        "critical",
+        "speed"
+      ],
+      "stage": 3
+    },
+    "synergy": {
+      "id": "synergy",
+      "name": "Faction Synergy",
+      "icon": "❖",
+      "costs": [
+        9,
+        18
+      ],
+      "benefit": "+8% attack and health per level with 2 faction allies deployed (including the hero)",
+      "requires": [
+        "defense"
+      ],
+      "stage": 2
+    },
+    "gold": {
+      "id": "gold",
+      "name": "Starting Gold",
+      "icon": "◉",
+      "costs": [
+        3,
+        6,
+        9
+      ],
+      "benefit": "+250 starting gold per level",
+      "requires": [],
+      "stage": 1
+    },
+    "reward": {
+      "id": "reward",
+      "name": "Gold Reward Increase",
+      "icon": "↑",
+      "costs": [
+        5,
+        10,
+        15
+      ],
+      "benefit": "+20% wave gold per level",
+      "requires": [
+        "gold"
+      ],
+      "stage": 1
+    },
+    "discount": {
+      "id": "discount",
+      "name": "Spin Cost Reduction",
+      "icon": "↓",
+      "costs": [
+        5,
+        10,
+        15
+      ],
+      "benefit": "−10 gold per spin per level",
+      "requires": [
+        "gold"
+      ],
+      "stage": 1
+    },
+    "lives": {
+      "id": "lives",
+      "name": "Extra Lives",
+      "icon": "♥",
+      "costs": [
+        8,
+        16
+      ],
+      "benefit": "+1 run life per level",
+      "requires": [
+        "reward"
+      ],
+      "stage": 2
+    },
+    "crystals": {
+      "id": "crystals",
+      "name": "Rune Crystal Bonus",
+      "icon": "◆",
+      "costs": [
+        7,
+        14
+      ],
+      "benefit": "+1 crystal per wave per level",
+      "requires": [
+        "reward"
+      ],
+      "stage": 1
+    },
+    "items": {
+      "id": "items",
+      "name": "Item Capacity",
+      "icon": "▣",
+      "costs": [
+        7,
+        14,
+        21
+      ],
+      "benefit": "+1 future item slot per level",
+      "requires": [
+        "discount"
+      ],
+      "stage": 2
+    }
+  },
+  "stages": [
+    {
+      "name": "The Hollow Sanctum",
+      "waves": 3,
+      "power": 65
+    },
+    {
+      "name": "Briarwatch Keep",
+      "waves": 4,
+      "power": 110
+    },
+    {
+      "name": "The Astral Vault",
+      "waves": 5,
+      "power": 150
+    },
+    {
+      "name": "The Eclipse Gate",
+      "waves": 5,
+      "power": 185
+    }
+  ],
+  "difficulties": {
+    "Easy": {
+      "power": 0.75,
+      "reward": 1.0,
+      "lives": 3
+    },
+    "Normal": {
+      "power": 1.0,
+      "reward": 1.25,
+      "lives": 2
+    },
+    "Hard": {
+      "power": 1.35,
+      "reward": 1.5,
+      "lives": 1
+    }
+  }
+}

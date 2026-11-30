@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="RUNE LEGION"
-run/main_scene="res://game/screens/battle_screen.tscn"
+run/main_scene="res://game/screens/legion_screen.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]
