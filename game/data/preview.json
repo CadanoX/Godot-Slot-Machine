@@ -1,17 +1,129 @@
 {
-  "gold": 1250,
   "stage": 1,
   "wave": 1,
   "wave_limit": 5,
   "encounter": "The Hollow Sanctum",
   "enemy": "The Veilwarden",
   "heroes": [
-    {"name": "Seraphine", "rarity": "SSR", "portrait": 0},
-    {"name": "Kaelen", "rarity": "SR", "portrait": 1},
-    {"name": "Rowan", "rarity": "R", "portrait": 2},
-    {"name": "Nyx", "rarity": "SR", "portrait": 3},
-    {"name": "Aurelia", "rarity": "UR", "portrait": 4},
-    {"name": "Isolde", "rarity": "SSR", "portrait": 5}
-  ],
-  "board": [0, 1, -1, 2, 3, 4, -1, 5, -1]
+    {
+      "name": "Seraphine",
+      "rarity": "SSR",
+      "role": "Dawn Oracle",
+      "portrait": 0,
+      "hp": 835,
+      "attack": 184,
+      "defense": 96,
+      "speed": 79
+    },
+    {
+      "name": "Kaelen",
+      "rarity": "SR",
+      "role": "Ashblade",
+      "portrait": 1,
+      "hp": 740,
+      "attack": 146,
+      "defense": 78,
+      "speed": 92
+    },
+    {
+      "name": "Rowan",
+      "rarity": "R",
+      "role": "Thorn Scout",
+      "portrait": 2,
+      "hp": 485,
+      "attack": 92,
+      "defense": 52,
+      "speed": 108
+    },
+    {
+      "name": "Nyx",
+      "rarity": "SR",
+      "role": "Veil Dancer",
+      "portrait": 3,
+      "hp": 515,
+      "attack": 158,
+      "defense": 60,
+      "speed": 122
+    },
+    {
+      "name": "Aurelia",
+      "rarity": "UR",
+      "role": "Sun Empress",
+      "portrait": 4,
+      "hp": 1120,
+      "attack": 228,
+      "defense": 122,
+      "speed": 101
+    },
+    {
+      "name": "Isolde",
+      "rarity": "SSR",
+      "role": "Moon Sentinel",
+      "portrait": 5,
+      "hp": 1025,
+      "attack": 141,
+      "defense": 141,
+      "speed": 65
+    },
+    {
+      "name": "Tavian",
+      "rarity": "R",
+      "role": "Briar Alchemist",
+      "portrait": 6,
+      "hp": 610,
+      "attack": 71,
+      "defense": 69,
+      "speed": 90
+    },
+    {
+      "name": "Vespera",
+      "rarity": "R",
+      "role": "Cinder Duelist",
+      "portrait": 7,
+      "hp": 530,
+      "attack": 109,
+      "defense": 45,
+      "speed": 99
+    },
+    {
+      "name": "Azriel",
+      "rarity": "R",
+      "role": "Storm Disciple",
+      "portrait": 8,
+      "hp": 560,
+      "attack": 99,
+      "defense": 57,
+      "speed": 95
+    },
+    {
+      "name": "Eirwen",
+      "rarity": "SR",
+      "role": "Frost Paladin",
+      "portrait": 9,
+      "hp": 905,
+      "attack": 108,
+      "defense": 115,
+      "speed": 63
+    },
+    {
+      "name": "Lyrielle",
+      "rarity": "SSR",
+      "role": "Star Cartographer",
+      "portrait": 10,
+      "hp": 680,
+      "attack": 196,
+      "defense": 72,
+      "speed": 112
+    },
+    {
+      "name": "Noctivar",
+      "rarity": "UR",
+      "role": "Eclipse Warden",
+      "portrait": 11,
+      "hp": 1290,
+      "attack": 201,
+      "defense": 156,
+      "speed": 81
+    }
+  ]
 }

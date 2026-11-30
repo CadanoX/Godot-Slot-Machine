@@ -3,14 +3,19 @@ extends Control
 const UI := preload("res://game/components/ui_kit.gd")
 const HeroTile := preload("res://game/components/hero_tile.gd")
 const PREVIEW := preload("res://game/data/preview.json")
-const BOARD_SIZE := 9
+const Summoning := preload("res://game/data/summoning.gd")
 const TABS := ["Battle", "Heroes", "Upgrades", "Settings"]
 
 var preview: Dictionary
-var board: Array[int]
-var portrait_atlas: Texture2D
+var summoning := Summoning.new()
+var portrait_atlases: Array[Texture2D]
 var selected := -1
-var next_hero := 0
+var merge_source := -1
+var merge_button: Button
+var gold_value: Label
+var hero_title: Label
+var hero_stats: Label
+var reveal_timer: Timer
 var board_grid: GridContainer
 var roster_status: Label
 var encounter_status: Label
@@ -24,9 +29,10 @@ var battle_button: Button
 
 func _ready() -> void:
 	preview = PREVIEW.data
-	for slot in preview.board:
-		board.append(int(slot))
-	portrait_atlas = load("res://assets/art/hero_atlas.webp") as Texture2D
+	portrait_atlases = [
+		load("res://assets/art/hero_atlas.webp") as Texture2D,
+		load("res://assets/art/phase2_atlas.webp") as Texture2D,
+	]
 	_build_background()
 	var page := UI.stack(true, 22)
 	UI.place(self, page, 0, 0, 1, 1, 56, 30, -56, -24)
@@ -39,10 +45,17 @@ func _ready() -> void:
 	page.add_child(_build_navigation())
 	_build_overlay()
 	auto_timer = Timer.new()
-	auto_timer.wait_time = 1.3
-	auto_timer.timeout.connect(_preview_summon)
+	auto_timer.wait_time = 1.1
+	auto_timer.timeout.connect(_summon)
 	add_child(auto_timer)
-	_refresh_board()
+	reveal_timer = Timer.new()
+	reveal_timer.one_shot = true
+	reveal_timer.wait_time = 0.76
+	reveal_timer.timeout.connect(_refresh_controls)
+	add_child(reveal_timer)
+	for slot in Summoning.BOARD_SIZE:
+		_update_tile(slot)
+	_refresh_controls()
 
 func _build_background() -> void:
 	var gradient := Gradient.new()
@@ -79,7 +92,9 @@ func _build_header() -> Control:
 	row.add_child(title)
 	row.add_child(_stat("STAGE", "%02d" % int(preview.stage)))
 	row.add_child(_stat("WAVE", "%d / %d" % [preview.wave, preview.wave_limit]))
-	row.add_child(_stat("GOLD", _format_gold(int(preview.gold)), UI.GOLD, 196))
+	var gold_panel := _stat("GOLD", "", UI.GOLD, 196)
+	gold_value = gold_panel.get_child(0).get_child(1) as Label
+	row.add_child(gold_panel)
 
 	var rule := ColorRect.new()
 	rule.color = Color("#503d51")
@@ -122,6 +137,8 @@ func _build_board() -> Control:
 	roster_status = UI.label("", 17, UI.PURPLE)
 	heading.add_child(roster_status)
 
+	column.add_child(UI.label("Summon odds   R 60%   ·   SR 30%   ·   SSR 9%   ·   UR 1%", 17, UI.MUTED))
+
 	board_grid = GridContainer.new()
 	board_grid.columns = 3
 	board_grid.size_flags_vertical = SIZE_EXPAND_FILL
@@ -131,17 +148,18 @@ func _build_board() -> Control:
 
 	var actions := UI.stack(false, 10)
 	column.add_child(actions)
-	summon_button = UI.button("✦  Summon", "gold")
+	summon_button = UI.button("✦ Summon · %d" % Summoning.SUMMON_COST, "gold")
 	summon_button.size_flags_horizontal = SIZE_EXPAND_FILL
-	summon_button.pressed.connect(_preview_summon)
+	summon_button.pressed.connect(_summon)
 	actions.add_child(summon_button)
 	auto_button = UI.button("Auto Summon")
 	auto_button.toggle_mode = true
 	auto_button.toggled.connect(_set_auto_summon)
 	actions.add_child(auto_button)
-	var upgrade := UI.button("↑  Upgrade Hero")
-	upgrade.pressed.connect(_open_tab.bind("Upgrades"))
-	actions.add_child(upgrade)
+	merge_button = UI.button("Merge")
+	merge_button.custom_minimum_size.x = 106
+	merge_button.pressed.connect(_start_merge)
+	actions.add_child(merge_button)
 	return panel
 
 func _build_battlefield() -> Control:
@@ -204,8 +222,11 @@ func _build_battlefield() -> Control:
 	var briefing := UI.stack(true, 4)
 	briefing.size_flags_horizontal = SIZE_EXPAND_FILL
 	actions.add_child(briefing)
-	briefing.add_child(UI.label("Encounter preview", 26, UI.IVORY, true))
-	encounter_status = UI.label("Select a hero or preview a summon.", 18, UI.MUTED)
+	hero_title = UI.label("", 26, UI.IVORY, true)
+	hero_stats = UI.label("", 18, UI.PURPLE)
+	briefing.add_child(hero_title)
+	briefing.add_child(hero_stats)
+	encounter_status = UI.label("Choose an empty slot or summon into the first available slot.", 18, UI.MUTED)
 	encounter_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	briefing.add_child(encounter_status)
 	battle_button = UI.button("⚔  Battle", "battle")
@@ -259,12 +280,17 @@ func _open_tab(tab: String) -> void:
 	overlay_content.add_child(UI.label(tab, 42, UI.GOLD, true))
 	match tab:
 		"Heroes":
+			var roster := GridContainer.new()
+			roster.columns = 2
+			roster.add_theme_constant_override("h_separation", 38)
+			roster.add_theme_constant_override("v_separation", 10)
+			overlay_content.add_child(roster)
 			for hero: Dictionary in preview.heroes:
-				overlay_content.add_child(UI.label("%s · %s" % [hero.name, hero.rarity], 24, UI.IVORY))
+				roster.add_child(UI.label("%s · %s — %s" % [hero.name, hero.rarity, hero.role], 21, Color(HeroTile.TINTS[hero.rarity])))
 		"Upgrades":
-			var hero_name: String = "Select a hero on the board." if selected < 0 or board[selected] < 0 else preview.heroes[board[selected]].name
-			overlay_content.add_child(UI.label(hero_name, 24))
-			overlay_content.add_child(UI.label("Hero upgrades will unlock in a later phase.", 20, UI.MUTED))
+			overlay_content.add_child(UI.label("Select a hero, tap Merge, then choose its matching copy.", 23))
+			overlay_content.add_child(UI.label("Both heroes must share a rank. The target gains one rank.", 20, UI.MUTED))
+			overlay_content.add_child(UI.label("Maximum rank 5 · +25% of base stats per rank", 20, UI.PURPLE))
 		"Settings":
 			overlay_content.add_child(UI.label("Display mode", 24))
 			var fullscreen := UI.button("Toggle fullscreen")
@@ -288,55 +314,119 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_open_tab("Battle")
 		get_viewport().set_input_as_handled()
 
-func _refresh_board() -> void:
-	var focused_index := -1
-	for tile in board_grid.get_children():
-		if tile.has_focus():
-			focused_index = tile.get_index()
-		board_grid.remove_child(tile)
-		tile.queue_free()
-	for i in range(BOARD_SIZE):
-		var hero: Dictionary = {} if board[i] < 0 else preview.heroes[board[i]]
-		var tile := HeroTile.new()
-		tile.setup(hero, portrait_atlas, i == selected)
-		tile.pressed.connect(_select_slot.bind(i))
-		board_grid.add_child(tile)
-		if i == focused_index:
-			tile.grab_focus()
-	roster_status.text = "%d / %d deployed" % [BOARD_SIZE - board.count(-1), BOARD_SIZE]
+func _update_tile(slot: int, animated := false) -> void:
+	var restore_focus := false
+	if slot < board_grid.get_child_count():
+		var old := board_grid.get_child(slot) as Button
+		restore_focus = old.has_focus()
+		board_grid.remove_child(old)
+		old.queue_free()
+	var hero := summoning.hero_at(slot)
+	var atlas: Texture2D = null if hero.is_empty() else portrait_atlases[floori(float(hero.portrait) / 6.0)]
+	var tile := HeroTile.new()
+	tile.setup(hero, atlas, slot == selected)
+	tile.pressed.connect(_select_slot.bind(slot))
+	board_grid.add_child(tile)
+	board_grid.move_child(tile, slot)
+	if restore_focus:
+		tile.grab_focus()
+	if animated:
+		tile.reveal(hero.rarity)
+
+func _refresh_controls() -> void:
+	var empty := summoning.board.count({})
+	var can_summon := empty > 0 and summoning.gold >= Summoning.SUMMON_COST
+	roster_status.text = "%d / %d deployed" % [Summoning.BOARD_SIZE - empty, Summoning.BOARD_SIZE]
+	gold_value.text = _format_gold(summoning.gold)
+	summon_button.disabled = not can_summon or not reveal_timer.is_stopped() or merge_source >= 0
+	auto_button.disabled = not can_summon
+	merge_button.disabled = summoning.hero_at(selected).is_empty() or not reveal_timer.is_stopped()
+	merge_button.text = "Cancel" if merge_source >= 0 else "Merge"
+	for slot in Summoning.BOARD_SIZE:
+		board_grid.get_child(slot).set_selected(slot == selected or summoning.can_merge(merge_source, slot))
+
+	var hero := summoning.hero_at(selected)
+	if hero.is_empty():
+		hero_title.text = "Hero statistics"
+		hero_stats.text = "Select a deployed hero to inspect its stats."
+	else:
+		hero_title.text = "%s · %s  |  %s · Rank %d" % [hero.name, hero.role, hero.rarity, hero.rank]
+		hero_stats.text = "HP  %d     ATK  %d     DEF  %d     SPD  %d" % [hero.hp, hero.attack, hero.defense, hero.speed]
+	hero_stats.add_theme_color_override("font_color", UI.PURPLE if hero.is_empty() else Color(HeroTile.TINTS[hero.rarity]))
 
 func _select_slot(index: int) -> void:
+	if merge_source >= 0:
+		if index == merge_source:
+			_start_merge()
+		elif summoning.merge_heroes(merge_source, index):
+			var source := merge_source
+			merge_source = -1
+			selected = index
+			_update_tile(source)
+			_update_tile(index, true)
+			reveal_timer.start()
+			encounter_status.text = "%s reached rank %d." % [summoning.hero_at(index).name, summoning.board[index].rank]
+			_refresh_controls()
+		else:
+			encounter_status.text = "Choose an identical hero of the same rank, or cancel."
+		return
 	selected = index
-	_refresh_board()
-	if board[index] < 0:
-		encounter_status.text = "Slot %d selected · Ready to summon" % (index + 1)
-	else:
-		var hero: Dictionary = preview.heroes[board[index]]
-		encounter_status.text = "%s selected · %s" % [hero.name, hero.rarity]
+	encounter_status.text = "Slot %d selected · Ready to summon" % (index + 1) if summoning.board[index].is_empty() else "Use Merge to combine two identical heroes of the same rank."
+	_refresh_controls()
+
+func _start_merge() -> void:
+	if merge_source >= 0:
+		merge_source = -1
+		encounter_status.text = "Merge cancelled."
+	elif not summoning.hero_at(selected).is_empty():
+		var hero := summoning.hero_at(selected)
+		if hero.rank >= Summoning.MAX_RANK:
+			encounter_status.text = "This hero has reached maximum rank."
+			return
+		var has_match := false
+		for slot in Summoning.BOARD_SIZE:
+			if summoning.can_merge(selected, slot):
+				has_match = true
+				break
+		if not has_match:
+			encounter_status.text = "Deploy another %s at rank %d to merge." % [hero.name, hero.rank]
+			return
+		auto_button.button_pressed = false
+		merge_source = selected
+		encounter_status.text = "Select a highlighted copy to receive the upgrade."
+	_refresh_controls()
 
 func _set_auto_summon(enabled: bool) -> void:
 	if enabled:
+		merge_source = -1
 		auto_button.text = "Auto: On"
 		auto_timer.start()
-		_preview_summon()
+		_summon()
 	else:
 		auto_button.text = "Auto Summon"
 		auto_timer.stop()
+	_refresh_controls()
 
-func _preview_summon() -> void:
-	var slot := selected if selected >= 0 and board[selected] < 0 else board.find(-1)
-	if slot < 0:
-		encounter_status.text = "The summoning board is full."
-		auto_button.button_pressed = false
+func _summon() -> void:
+	if not reveal_timer.is_stopped() or merge_source >= 0:
 		return
-	board[slot] = next_hero
-	var hero: Dictionary = preview.heroes[next_hero]
-	next_hero = (next_hero + 1) % preview.heroes.size()
-	selected = slot
-	_refresh_board()
-	encounter_status.text = "%s joined the preview board." % hero.name
-	if not board.has(-1):
+	var slot := summoning.summon(selected)
+	if slot < 0:
 		auto_button.button_pressed = false
+		_refresh_controls()
+		return
+	selected = slot
+	reveal_timer.start()
+	_update_tile(slot, true)
+	var hero := summoning.hero_at(slot)
+	encounter_status.text = "%s joined the board." % hero.name
+	if not summoning.board.has({}):
+		encounter_status.text += " Board full."
+		auto_button.button_pressed = false
+	elif summoning.gold < Summoning.SUMMON_COST:
+		encounter_status.text += " Insufficient gold for another summon."
+		auto_button.button_pressed = false
+	_refresh_controls()
 
 func _preview_battle() -> void:
 	encounter_status.text = "Encounter selected · Combat arrives in a later phase."

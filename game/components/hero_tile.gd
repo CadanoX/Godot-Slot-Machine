@@ -13,7 +13,7 @@ func setup(hero: Dictionary, atlas: Texture2D, selected: bool) -> void:
 	clip_contents = true
 	if not hero.is_empty():
 		rarity_color = Color(TINTS[hero.rarity])
-	_set_styles(selected)
+	set_selected(selected)
 	if hero.is_empty():
 		var mark := UI.label("◇", 45, Color("#66537b"))
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -34,7 +34,7 @@ func setup(hero: Dictionary, atlas: Texture2D, selected: bool) -> void:
 	elif atlas != null:
 		var crop := AtlasTexture.new()
 		var cell := atlas.get_size() / Vector2(3, 2)
-		var index := int(hero.portrait)
+		var index := int(hero.portrait) % 6
 		crop.atlas = atlas
 		crop.region = Rect2(Vector2(index % 3, floori(index / 3.0)) * cell, cell)
 		crop.filter_clip = true
@@ -67,9 +67,32 @@ func setup(hero: Dictionary, atlas: Texture2D, selected: bool) -> void:
 	var name_label := UI.label(hero.name, 22, UI.IVORY, true)
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	UI.place(self, name_label, 0, 1, 1, 1, 11, -36, -11, -5)
-	tooltip_text = "%s · %s" % [hero.name, hero.rarity]
+	var rank := UI.label("Rank %d" % hero.rank, 16, rarity_color)
+	rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rank.add_theme_color_override("font_shadow_color", Color.BLACK)
+	rank.add_theme_constant_override("shadow_offset_x", 1)
+	rank.add_theme_constant_override("shadow_offset_y", 2)
+	UI.place(self, rank, 0.35, 0, 1, 0, 0, 10, -11, 32)
+	tooltip_text = "%s · %s · Rank %d" % [hero.name, hero.rarity, hero.rank]
 
-func _set_styles(selected: bool) -> void:
+func reveal(rarity: String) -> void:
+	var veil := ColorRect.new()
+	veil.mouse_filter = MOUSE_FILTER_IGNORE
+	veil.color = Color("#151022")
+	UI.place(self, veil, 0, 0, 1, 1, 3, 3, -3, -3)
+	var sigils: String = {"R": "◇", "SR": "✧  ✦  ✧", "SSR": "✦  ❖  ✦", "UR": "✧  ✦  ✹  ✦  ✧"}[rarity]
+	var glyph := UI.label(sigils, 34, rarity_color)
+	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	UI.place(veil, glyph, 0, 0, 1, 1)
+	var fade: float = {"R": 0.24, "SR": 0.32, "SSR": 0.42, "UR": 0.52}[rarity]
+	var tween := create_tween()
+	tween.tween_interval(0.12)
+	tween.tween_property(veil, "color", rarity_color, 0.09)
+	tween.tween_property(veil, "modulate:a", 0.0, fade).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(veil.queue_free)
+
+func set_selected(selected: bool) -> void:
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var stroke := rarity_color.darkened(0.4)
 		if selected or state != "normal":
